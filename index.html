@@ -27,6 +27,9 @@
   --stage-w: 100vw;
   --pad: clamp(22px, 6.4vw, 40px);
 
+  /* crop of the portrait — nudge the second value to keep her eyes in frame */
+  --portrait-pos: 50% 18%;
+
   --ease-out: cubic-bezier(.16,.84,.28,1);
   --ease-in-out: cubic-bezier(.65,0,.35,1);
 
@@ -107,6 +110,48 @@ body{
 .stage[data-i="4"] .amb .a{ opacity:.34; }
 .stage[data-i="4"] .amb .b{ opacity:.20; }
 
+/* ============================================================
+   PORTRAIT — one photo layer behind every slide, re-graded per beat.
+   If the image is missing the stage falls back to the gradient look.
+   ============================================================ */
+.photo{ position:absolute; inset:0; z-index:1; overflow:hidden; }
+.photo img{
+  width:100%; height:100%;
+  object-fit:cover; object-position:var(--portrait-pos);
+  transform-origin:50% 30%;
+  animation:kenburns 24s var(--ease-in-out) infinite alternate;
+  transition:opacity 1s var(--ease-out), filter 1s var(--ease-out);
+  will-change:transform, opacity, filter;
+}
+@keyframes kenburns{ from{ transform:scale(1.04) } to{ transform:scale(1.17) } }
+
+/* scrim: lets huge type sit over a face and stay legible */
+.scrim{
+  position:absolute; inset:0; z-index:2; pointer-events:none;
+  background:linear-gradient(180deg,
+    rgba(7,7,10,.62) 0%,
+    rgba(7,7,10,.14) 22%,
+    rgba(7,7,10,.55) 52%,
+    rgba(7,7,10,.93) 76%,
+    var(--ink) 92%);
+  transition:opacity .9s var(--ease-out);
+}
+
+/* per-slide grade */
+.stage[data-i="0"] .photo img{ opacity:.72; filter:contrast(1.06) saturate(.95); }
+.stage[data-i="1"] .photo img{ opacity:.34; filter:grayscale(.6) sepia(.34) saturate(1.5) hue-rotate(-18deg) contrast(1.12) brightness(.82); }
+.stage[data-i="2"] .photo img{ opacity:.62; filter:saturate(1.08) brightness(1.06) contrast(1.02); }
+.stage[data-i="3"] .photo img{ opacity:.30; filter:saturate(.95) brightness(.9); }
+.stage[data-i="4"] .photo img{ opacity:.20; filter:blur(3px) saturate(.9) brightness(.85); }
+
+.stage[data-i="1"] .scrim{ opacity:.95; }
+.stage[data-i="4"] .scrim{ opacity:1; }
+
+.stage.no-portrait .photo,
+.stage.no-portrait .scrim,
+.stage.no-portrait .dot img{ display:none; }
+.stage:not(.no-portrait) .dot b{ display:none; }
+
 /* vignette + film grain: keeps flat gradients from looking digital */
 .vig{
   position:absolute; inset:0; z-index:3; pointer-events:none;
@@ -158,11 +203,15 @@ body{
   margin-top:15px; padding:0 3px;
 }
 .dot{
-  width:26px; height:26px; border-radius:50%;
+  position:relative;
+  width:30px; height:30px; border-radius:50%;
   background:linear-gradient(150deg, var(--lime), #3FE0A5);
-  display:grid; place-items:center;
+  display:grid; place-items:center; overflow:hidden;
   font-size:12px; font-weight:900; color:#04150A; letter-spacing:-.02em;
+  box-shadow:0 0 0 1.5px var(--ink), 0 0 0 3px rgba(200,255,61,.85);
+  flex:none;
 }
+.dot img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
 .who{ font-size:12.5px; font-weight:650; letter-spacing:.01em; }
 .when{ font-size:12.5px; color:var(--cream-mute); font-weight:500; }
 
@@ -505,6 +554,11 @@ h1 .em{
 
   <!-- ambient light -->
   <div class="amb" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i></div>
+
+  <!-- storyteller portrait: drop the photo at assets/portrait.jpg -->
+  <div class="photo" aria-hidden="true"><img id="portrait" src="assets/portrait.jpg" alt="" decoding="async" /></div>
+  <div class="scrim" aria-hidden="true"></div>
+
   <div class="vig" aria-hidden="true"></div>
   <div class="grain" aria-hidden="true"></div>
 
@@ -518,7 +572,7 @@ h1 .em{
       <div class="bar"><i></i></div>
     </div>
     <div class="brandline">
-      <span class="dot" aria-hidden="true">R</span>
+      <span class="dot" aria-hidden="true"><img id="avatar" src="assets/portrait.jpg" alt="" decoding="async" /><b>R</b></span>
       <span class="who">reta.community</span>
       <span class="when">· 2h</span>
     </div>
@@ -649,6 +703,13 @@ h1 .em{
   var holdTimer = null;
 
   cta.setAttribute('href', JOIN_URL);
+
+  /* No portrait on disk yet? Fall back to the pure-gradient treatment. */
+  var portrait = document.getElementById('portrait');
+  function noPortrait() { stage.classList.add('no-portrait'); }
+  portrait.addEventListener('error', noPortrait);
+  document.getElementById('avatar').addEventListener('error', noPortrait);
+  if (portrait.complete && portrait.naturalWidth === 0) noPortrait();
 
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
