@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+<meta name="theme-color" content="#07070A" />
+<title>I genuinely thought I was out of options.</title>
+<meta name="description" content="Then the Mounjaro price hike hit. Then I found Reta — and the community behind it." />
+<style>
+/* ============================================================
+   TOKENS
+   ============================================================ */
+:root{
+  --ink:        #07070A;
+  --ink-2:      #0D0E13;
+  --cream:      #F6F2EA;
+  --cream-dim:  rgba(246,242,234,.62);
+  --cream-mute: rgba(246,242,234,.40);
+
+  --lime:       #C8FF3D;
+  --lime-deep:  #9BE81F;
+  --ember:      #FF3B2F;
+  --ember-deep: #B21206;
+
+  --accent:     var(--lime);
+
+  --stage-w: 100vw;
+  --pad: clamp(22px, 6.4vw, 40px);
+
+  --ease-out: cubic-bezier(.16,.84,.28,1);
+  --ease-in-out: cubic-bezier(.65,0,.35,1);
+
+  --font: "Inter", "SF Pro Display", -apple-system, BlinkMacSystemFont,
+          "Segoe UI Variable Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+*,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
+
+html,body{
+  height:100%;
+  background:#000;
+  color:var(--cream);
+  font-family:var(--font);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  overflow:hidden;
+  overscroll-behavior:none;
+  -webkit-tap-highlight-color:transparent;
+}
+body{
+  display:grid;
+  place-items:center;
+  touch-action:manipulation;
+  user-select:none;
+  -webkit-user-select:none;
+}
+
+/* ============================================================
+   STAGE — true 9:16, full-bleed on phones, framed on desktop
+   ============================================================ */
+.stage{
+  position:relative;
+  width:100vw;
+  height:100dvh;
+  max-width:calc(100dvh * 9 / 16);
+  overflow:hidden;
+  background:var(--ink);
+  isolation:isolate;
+  box-shadow:0 40px 120px rgba(0,0,0,.9);
+}
+@supports not (height:100dvh){ .stage{ height:100vh; max-width:calc(100vh * 9 / 16); } }
+@media (min-width:760px) and (min-height:640px){
+  .stage{ border-radius:26px; height:min(96dvh, 900px); max-width:calc(min(96dvh,900px) * 9 / 16); }
+}
+
+/* ---------- ambient light layers (theme-driven per slide) ---------- */
+.amb{ position:absolute; inset:-25%; z-index:0; pointer-events:none; }
+.amb i{
+  position:absolute; display:block; border-radius:50%;
+  filter:blur(60px);
+  opacity:0;
+  transition:opacity 1s var(--ease-out), background 1s var(--ease-out), transform 1.6s var(--ease-out);
+  will-change:transform,opacity;
+}
+.amb .a{ width:78%; aspect-ratio:1; left:-18%; top:2%;  background:var(--lime);  animation:drift 17s var(--ease-in-out) infinite alternate; }
+.amb .b{ width:70%; aspect-ratio:1; right:-22%; bottom:4%; background:#4BE3A0;   animation:drift 21s var(--ease-in-out) infinite alternate-reverse; }
+.amb .c{ width:96%; aspect-ratio:1; left:2%;  top:26%; background:var(--ember); animation:drift 13s var(--ease-in-out) infinite alternate; }
+
+@keyframes drift{
+  from{ transform:translate3d(0,0,0) scale(1); }
+  to  { transform:translate3d(6%,-7%,0) scale(1.18); }
+}
+
+/* per-slide ambience */
+.stage[data-i="0"] .amb .a{ opacity:.16; }
+.stage[data-i="0"] .amb .b{ opacity:.10; }
+
+.stage[data-i="1"] .amb .c{ opacity:.20; }
+.stage[data-i="1"] .amb .a{ opacity:.02; }
+
+.stage[data-i="2"] .amb .a{ opacity:.40; }
+.stage[data-i="2"] .amb .b{ opacity:.26; }
+
+.stage[data-i="3"] .amb .a{ opacity:.26; }
+.stage[data-i="3"] .amb .b{ opacity:.22; }
+
+.stage[data-i="4"] .amb .a{ opacity:.34; }
+.stage[data-i="4"] .amb .b{ opacity:.20; }
+
+/* vignette + film grain: keeps flat gradients from looking digital */
+.vig{
+  position:absolute; inset:0; z-index:3; pointer-events:none;
+  background:
+    radial-gradient(120% 78% at 50% 46%, transparent 34%, rgba(0,0,0,.55) 78%, rgba(0,0,0,.92) 100%);
+  transition:opacity .8s var(--ease-out);
+}
+.stage[data-i="1"] .vig{ opacity:1; }
+.stage[data-i="2"] .vig{ opacity:.62; }
+
+.grain{
+  position:absolute; inset:-100%; z-index:4; pointer-events:none;
+  opacity:.055; mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grainshift .5s steps(2) infinite;
+}
+@keyframes grainshift{
+  0%{transform:translate3d(0,0,0)} 25%{transform:translate3d(-3%,2%,0)}
+  50%{transform:translate3d(2%,-3%,0)} 75%{transform:translate3d(-2%,-2%,0)}
+  100%{transform:translate3d(3%,3%,0)}
+}
+
+/* ============================================================
+   PROGRESS BARS
+   ============================================================ */
+.hud{
+  position:absolute; z-index:20; left:0; right:0;
+  top:calc(env(safe-area-inset-top, 0px) + 12px);
+  padding:0 14px;
+  pointer-events:none;
+}
+.bars{ display:flex; gap:5px; }
+.bar{
+  position:relative; flex:1; height:2.5px; border-radius:99px;
+  background:rgba(246,242,234,.20); overflow:hidden;
+}
+.bar i{
+  position:absolute; inset:0; display:block; border-radius:99px;
+  background:var(--cream);
+  transform:scaleX(0); transform-origin:left center;
+}
+.bar.done i{ transform:scaleX(1); }
+.bar.run i{ animation:fill linear forwards; }
+.stage.paused .bar.run i{ animation-play-state:paused; }
+@keyframes fill{ from{transform:scaleX(0)} to{transform:scaleX(1)} }
+
+.brandline{
+  display:flex; align-items:center; gap:9px;
+  margin-top:15px; padding:0 3px;
+}
+.dot{
+  width:26px; height:26px; border-radius:50%;
+  background:linear-gradient(150deg, var(--lime), #3FE0A5);
+  display:grid; place-items:center;
+  font-size:12px; font-weight:900; color:#04150A; letter-spacing:-.02em;
+}
+.who{ font-size:12.5px; font-weight:650; letter-spacing:.01em; }
+.when{ font-size:12.5px; color:var(--cream-mute); font-weight:500; }
+
+/* ============================================================
+   SLIDES
+   ============================================================ */
+.slides{ position:absolute; inset:0; z-index:5; }
+.slide{
+  position:absolute; inset:0;
+  display:flex; flex-direction:column; justify-content:flex-end;
+  padding:var(--pad);
+  padding-top:calc(env(safe-area-inset-top,0px) + 96px);
+  padding-bottom:calc(env(safe-area-inset-bottom,0px) + clamp(46px, 12vh, 96px));
+  opacity:0; visibility:hidden;
+  transform:scale(1.05);
+  transition:opacity .5s var(--ease-out), transform .7s var(--ease-out), visibility 0s .7s;
+  pointer-events:none;
+}
+.slide.active{
+  opacity:1; visibility:visible; transform:scale(1);
+  transition:opacity .55s var(--ease-out), transform .9s var(--ease-out), visibility 0s 0s;
+  pointer-events:auto;
+}
+.slide.past{ transform:scale(.94); }
+
+/* ---------- typography ---------- */
+.kicker{
+  display:inline-flex; align-items:center; gap:8px;
+  align-self:flex-start;
+  font-size:11px; font-weight:800; letter-spacing:.20em; text-transform:uppercase;
+  color:var(--accent);
+  padding:7px 12px 7px 10px; border-radius:99px;
+  border:1px solid color-mix(in srgb, var(--accent) 38%, transparent);
+  background:color-mix(in srgb, var(--accent) 10%, transparent);
+  margin-bottom:20px;
+}
+.kicker::before{
+  content:""; width:6px; height:6px; border-radius:50%;
+  background:var(--accent); box-shadow:0 0 12px var(--accent);
+  animation:blip 1.8s ease-in-out infinite;
+}
+@keyframes blip{ 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.35;transform:scale(.7)} }
+
+h1{
+  font-size:clamp(40px, 11.6vw, 72px);
+  line-height:.94;
+  letter-spacing:-.045em;
+  font-weight:860;
+  text-wrap:balance;
+}
+h1 .em{
+  background:linear-gradient(96deg, var(--accent), #FFFFFF 74%);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.sub{
+  margin-top:20px;
+  font-size:clamp(16px, 4.6vw, 21px);
+  line-height:1.38; font-weight:500;
+  color:var(--cream-dim);
+  letter-spacing:-.012em;
+  max-width:19ch;
+}
+
+/* line-by-line reveal */
+.ln{ display:block; overflow:hidden; }
+.ln > span{
+  display:block;
+  transform:translateY(112%) rotate(2.2deg);
+  opacity:0;
+}
+.slide.active .ln > span{
+  animation:lift .82s var(--ease-out) forwards;
+  animation-delay:calc(var(--i,0) * 95ms + 140ms);
+}
+@keyframes lift{
+  from{ transform:translateY(112%) rotate(2.2deg); opacity:0; filter:blur(6px); }
+  to  { transform:translateY(0) rotate(0); opacity:1; filter:blur(0); }
+}
+
+[data-fade]{ opacity:0; transform:translateY(18px); }
+.slide.active [data-fade]{
+  animation:fade .8s var(--ease-out) forwards;
+  animation-delay:calc(var(--i,0) * 95ms + 320ms);
+}
+@keyframes fade{ to{ opacity:1; transform:translateY(0); } }
+
+/* ---------- tap hint ---------- */
+.hint{
+  align-self:flex-start;
+  margin-top:34px;
+  display:inline-flex; align-items:center; gap:10px;
+  font-size:13px; font-weight:850; letter-spacing:.16em; text-transform:uppercase;
+  color:var(--cream);
+  padding:14px 20px; border-radius:99px;
+  border:1px solid rgba(246,242,234,.22);
+  background:rgba(246,242,234,.06);
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  animation:breathe 2.4s var(--ease-in-out) infinite;
+}
+.hint .arw{ display:inline-block; animation:nudge 1.5s var(--ease-in-out) infinite; }
+@keyframes breathe{
+  0%,100%{ box-shadow:0 0 0 0 rgba(246,242,234,.18); }
+  60%{ box-shadow:0 0 0 14px rgba(246,242,234,0); }
+}
+@keyframes nudge{ 0%,100%{transform:translateX(0)} 50%{transform:translateX(6px)} }
+
+/* ============================================================
+   SLIDE 2 — tense
+   ============================================================ */
+#s2{ --accent:var(--ember); }
+#s2 h1 .em{ background:linear-gradient(96deg, #FF6B4A, #FFD9CF 78%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.stage[data-i="1"]{ animation:tense 6s ease-in-out infinite; }
+@keyframes tense{ 0%,100%{filter:none} 50%{filter:saturate(.88) contrast(1.06)} }
+
+/* price ticker */
+.price{
+  display:flex; align-items:baseline; gap:14px;
+  margin-top:26px; font-variant-numeric:tabular-nums;
+}
+.price .old{
+  font-size:clamp(26px,7vw,38px); font-weight:800; letter-spacing:-.03em;
+  color:var(--cream-mute); position:relative;
+}
+.price .old::after{
+  content:""; position:absolute; left:-4%; right:-4%; top:52%; height:3px;
+  background:var(--ember); border-radius:2px;
+  transform:scaleX(0); transform-origin:left;
+}
+.slide.active .price .old::after{ animation:strike .5s var(--ease-out) .95s forwards; }
+@keyframes strike{ to{ transform:scaleX(1); } }
+
+.price .new{
+  font-size:clamp(36px,10vw,54px); font-weight:900; letter-spacing:-.045em;
+  color:#FFF; text-shadow:0 0 34px rgba(255,59,47,.5);
+}
+.price .up{
+  font-size:12px; font-weight:900; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--ember); padding:5px 9px; border-radius:7px;
+  background:rgba(255,59,47,.14); border:1px solid rgba(255,59,47,.4);
+  align-self:center;
+}
+
+/* ============================================================
+   SLIDE 4 — community
+   ============================================================ */
+.avatars{ display:flex; align-items:center; margin-top:26px; }
+.av{
+  width:46px; height:46px; border-radius:50%;
+  margin-right:-13px;
+  border:2.5px solid var(--ink);
+  display:grid; place-items:center;
+  font-size:15px; font-weight:850; color:#05140B; letter-spacing:-.02em;
+  box-shadow:0 8px 22px rgba(0,0,0,.55);
+  transform:translateY(14px) scale(.7); opacity:0;
+}
+.slide.active .av{
+  animation:pop .6s var(--ease-out) forwards;
+  animation-delay:calc(var(--n) * 80ms + 620ms);
+}
+@keyframes pop{ to{ transform:translateY(0) scale(1); opacity:1; } }
+.av:nth-child(1){ background:linear-gradient(150deg,#C8FF3D,#63E08A); }
+.av:nth-child(2){ background:linear-gradient(150deg,#7BE3FF,#4B8BFF); }
+.av:nth-child(3){ background:linear-gradient(150deg,#FFD36E,#FF8A5B); }
+.av:nth-child(4){ background:linear-gradient(150deg,#F5A8FF,#9B6BFF); }
+.av:nth-child(5){ background:linear-gradient(150deg,#9DFFD6,#3FE0A5); }
+.av.more{
+  background:rgba(246,242,234,.12); color:var(--cream);
+  border-color:rgba(246,242,234,.22);
+  font-size:11.5px; font-weight:800; letter-spacing:.01em;
+  backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+  margin-right:0;
+}
+.members{
+  display:block; margin-top:13px;
+  font-size:13.5px; font-weight:650; color:var(--cream-dim); letter-spacing:-.005em;
+}
+.members b{ color:var(--cream); font-weight:850; font-variant-numeric:tabular-nums; }
+
+/* floating chat bubbles */
+.bubbles{
+  position:absolute; inset:0; z-index:-1; pointer-events:none; overflow:hidden;
+}
+.bub{
+  position:absolute;
+  font-size:13px; font-weight:650; letter-spacing:-.01em;
+  color:var(--cream);
+  padding:10px 14px; border-radius:16px 16px 16px 5px;
+  background:rgba(246,242,234,.075);
+  border:1px solid rgba(246,242,234,.13);
+  backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  white-space:nowrap;
+  opacity:0; transform:translateY(20px) scale(.9);
+  box-shadow:0 14px 40px rgba(0,0,0,.4);
+}
+.slide.active .bub{
+  animation:bubIn .7s var(--ease-out) forwards, float 5s var(--ease-in-out) infinite;
+  animation-delay:calc(var(--n) * 260ms + 500ms), calc(var(--n) * 260ms + 1200ms);
+}
+@keyframes bubIn{ to{ opacity:1; transform:translateY(0) scale(1); } }
+@keyframes float{ 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(-9px) } }
+.bub.b1{ top:11%;  left:8%; }
+.bub.b2{ top:20%;  right:7%; border-radius:16px 16px 5px 16px; }
+.bub.b3{ top:29.5%; left:14%; }
+.bub.b4{ top:38.5%; right:9%; border-radius:16px 16px 5px 16px; }
+
+/* ============================================================
+   SLIDE 5 — the CTA
+   ============================================================ */
+#s5{
+  justify-content:flex-end; text-align:center; align-items:center;
+  /* reserve the lower third for the button so nothing ever collides with it */
+  padding-bottom:calc(env(safe-area-inset-bottom,0px) + clamp(226px, 40vh, 320px));
+}
+#s5 h1{ font-size:clamp(34px, 9.6vw, 54px); }
+#s5 .kicker{ align-self:center; }
+
+.cta-wrap{
+  position:absolute; left:0; right:0;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 26px);
+  padding:0 var(--pad);
+  z-index:12;
+}
+.cta{
+  position:relative;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;
+  width:100%;
+  min-height:clamp(148px, 26vh, 210px);
+  padding:26px 20px;
+  border:0; border-radius:26px;
+  background:linear-gradient(168deg, #DCFF6B 0%, var(--lime) 42%, var(--lime-deep) 100%);
+  color:#06140A;
+  font-family:inherit; cursor:pointer;
+  text-decoration:none;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.35) inset,
+    0 26px 70px rgba(200,255,61,.36),
+    0 6px 0 0 #7CC013;
+  overflow:hidden;
+  transform:translateY(26px) scale(.96); opacity:0;
+  animation:ctaIn .8s var(--ease-out) .5s forwards;
+  transition:transform .16s var(--ease-out), box-shadow .16s var(--ease-out);
+}
+@keyframes ctaIn{ to{ transform:translateY(0) scale(1); opacity:1; } }
+.cta:active{
+  transform:translateY(5px) scale(.995);
+  box-shadow:0 0 0 1px rgba(255,255,255,.35) inset, 0 14px 40px rgba(200,255,61,.3), 0 1px 0 0 #7CC013;
+}
+.cta .big{
+  font-size:clamp(25px, 7.4vw, 38px); font-weight:900;
+  letter-spacing:-.035em; line-height:.98; text-transform:uppercase;
+}
+.cta .small{
+  font-size:12.5px; font-weight:750; letter-spacing:.03em;
+  color:rgba(6,20,10,.72); max-width:26ch; line-height:1.35;
+}
+/* sheen sweep */
+.cta::after{
+  content:""; position:absolute; top:-60%; bottom:-60%; width:46%;
+  left:-60%;
+  background:linear-gradient(96deg, transparent, rgba(255,255,255,.62), transparent);
+  transform:skewX(-18deg);
+  animation:sheen 3.1s var(--ease-in-out) 1.4s infinite;
+}
+@keyframes sheen{ 0%{left:-60%} 55%,100%{left:130%} }
+
+/* pulsing halo behind the button */
+.cta-wrap::before{
+  content:""; position:absolute; inset:12px 26px;
+  border-radius:26px; background:var(--lime);
+  filter:blur(34px); opacity:.32; z-index:-1;
+  animation:halo 2.6s var(--ease-in-out) infinite;
+}
+@keyframes halo{ 0%,100%{ opacity:.24; transform:scale(.97) } 50%{ opacity:.45; transform:scale(1.03) } }
+
+.giveaway{
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  margin-top:14px;
+  font-size:12.5px; font-weight:750; letter-spacing:.01em;
+  color:var(--cream-dim);
+}
+.giveaway b{ color:var(--lime); font-weight:850; }
+.giveaway .gift{ animation:wiggle 2.6s var(--ease-in-out) infinite; display:inline-block; }
+@keyframes wiggle{ 0%,88%,100%{transform:rotate(0)} 92%{transform:rotate(-14deg)} 96%{transform:rotate(14deg)} }
+
+.trust{
+  display:flex; align-items:center; justify-content:center; gap:7px;
+  margin-top:26px; font-size:12px; font-weight:600; color:var(--cream-mute);
+}
+.live{
+  width:7px; height:7px; border-radius:50%; background:var(--lime);
+  box-shadow:0 0 10px var(--lime); animation:blip 1.6s ease-in-out infinite;
+}
+
+/* ============================================================
+   TAP ZONES / CONTROLS
+   ============================================================ */
+.zones{ position:absolute; inset:0; z-index:15; display:flex; }
+.zones .z{ height:100%; }
+.zones .zl{ width:32%; }
+.zones .zr{ flex:1; }
+.stage[data-i="4"] .zones{ bottom:clamp(180px, 34vh, 300px); }
+
+.replay{
+  position:absolute; z-index:22; right:14px;
+  top:calc(env(safe-area-inset-top,0px) + 54px);
+  width:34px; height:34px; border-radius:50%;
+  display:none; place-items:center;
+  background:rgba(246,242,234,.08); border:1px solid rgba(246,242,234,.16);
+  color:var(--cream-dim); cursor:pointer;
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+}
+.stage[data-i="4"] .replay{ display:grid; }
+.replay svg{ width:16px; height:16px; }
+
+/* paused affordance */
+.stage.paused .slides{ filter:brightness(.82); transition:filter .3s; }
+
+/* ============================================================
+   MOTION PREFERENCES
+   ============================================================ */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.001ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.12s !important;
+  }
+  .slide.active .ln > span,
+  .slide.active [data-fade],
+  .slide.active .av,
+  .slide.active .bub,
+  .cta{ opacity:1 !important; transform:none !important; }
+  .bar.run i{ transform:scaleX(1); }
+  .grain{ display:none; }
+}
+</style>
+</head>
+<body>
+
+<main class="stage" id="stage" data-i="0" aria-label="Story">
+
+  <!-- ambient light -->
+  <div class="amb" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i></div>
+  <div class="vig" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- progress + byline -->
+  <div class="hud">
+    <div class="bars" id="bars" role="progressbar" aria-label="Story progress">
+      <div class="bar"><i></i></div>
+      <div class="bar"><i></i></div>
+      <div class="bar"><i></i></div>
+      <div class="bar"><i></i></div>
+      <div class="bar"><i></i></div>
+    </div>
+    <div class="brandline">
+      <span class="dot" aria-hidden="true">R</span>
+      <span class="who">reta.community</span>
+      <span class="when">· 2h</span>
+    </div>
+  </div>
+
+  <button class="replay" id="replay" type="button" aria-label="Replay story">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>
+    </svg>
+  </button>
+
+  <div class="slides" id="slides">
+
+    <!-- ================= 1 — PATTERN INTERRUPT ================= -->
+    <section class="slide active" id="s1" aria-label="Slide 1">
+      <span class="kicker" data-fade style="--i:0">Real story</span>
+      <h1>
+        <span class="ln" style="--i:0"><span>I genuinely</span></span>
+        <span class="ln" style="--i:1"><span>thought I was</span></span>
+        <span class="ln" style="--i:2"><span class="em">out of options.</span></span>
+      </h1>
+      <p class="sub" data-fade style="--i:4">Then everything changed.</p>
+      <span class="hint" data-fade style="--i:5">Tap to see why <span class="arw">→</span></span>
+    </section>
+
+    <!-- ================= 2 — THE PROBLEM ================= -->
+    <section class="slide" id="s2" aria-label="Slide 2">
+      <span class="kicker" data-fade style="--i:0">The turning point</span>
+      <h1>
+        <span class="ln" style="--i:0"><span>Then the</span></span>
+        <span class="ln" style="--i:1"><span class="em">Mounjaro</span></span>
+        <span class="ln" style="--i:2"><span>price hike hit…</span></span>
+      </h1>
+      <!-- PLACEHOLDER FIGURES — swap for real, verifiable pricing before publishing -->
+      <div class="price" data-fade style="--i:4" aria-hidden="true">
+        <span class="old">£122</span>
+        <span class="new">£330</span>
+        <span class="up">+170%</span>
+      </div>
+      <p class="sub" data-fade style="--i:6">I knew I needed to start looking elsewhere.</p>
+    </section>
+
+    <!-- ================= 3 — DISCOVERY ================= -->
+    <section class="slide" id="s3" aria-label="Slide 3">
+      <span class="kicker" data-fade style="--i:0">The discovery</span>
+      <h1>
+        <span class="ln" style="--i:0"><span>That’s when</span></span>
+        <span class="ln" style="--i:1"><span>I found</span></span>
+        <span class="ln" style="--i:2"><span class="em">Reta.</span></span>
+      </h1>
+      <p class="sub" data-fade style="--i:4">And more importantly — the community behind it.</p>
+    </section>
+
+    <!-- ================= 4 — CURIOSITY ================= -->
+    <section class="slide" id="s4" aria-label="Slide 4">
+      <div class="bubbles" aria-hidden="true">
+        <span class="bub b1" style="--n:0">“down 14lbs 🙌”</span>
+        <span class="bub b2" style="--n:1">“week 6 update…”</span>
+        <span class="bub b3" style="--n:2">“nobody told me this”</span>
+        <span class="bub b4" style="--n:3">“wait, that cheap?”</span>
+      </div>
+
+      <span class="kicker" data-fade style="--i:0">Inside the group</span>
+      <h1>
+        <span class="ln" style="--i:0"><span>I wish I found</span></span>
+        <span class="ln" style="--i:1"><span>this community</span></span>
+        <span class="ln" style="--i:2"><span class="em">sooner.</span></span>
+      </h1>
+      <p class="sub" data-fade style="--i:4">See my story, what I discovered, and what everyone is talking about.</p>
+
+      <div class="avatars" aria-hidden="true">
+        <span class="av" style="--n:0">J</span>
+        <span class="av" style="--n:1">M</span>
+        <span class="av" style="--n:2">A</span>
+        <span class="av" style="--n:3">S</span>
+        <span class="av" style="--n:4">K</span>
+        <span class="av more" style="--n:5">+9k</span>
+      </div>
+      <span class="members" data-fade style="--i:7"><b id="count">0</b> members talking right now</span>
+    </section>
+
+    <!-- ================= 5 — MASSIVE CTA ================= -->
+    <section class="slide" id="s5" aria-label="Slide 5">
+      <span class="kicker" data-fade style="--i:0">You’re one tap away</span>
+      <h1>
+        <span class="ln" style="--i:0"><span>Don’t do this</span></span>
+        <span class="ln" style="--i:1"><span class="em">alone.</span></span>
+      </h1>
+      <div class="trust" data-fade style="--i:3"><span class="live"></span> 312 people joined this week</div>
+
+      <div class="cta-wrap">
+        <a class="cta" id="cta" href="#" target="_blank" rel="noopener">
+          <span class="big">Join the community now →</span>
+          <span class="small">See the full story. Ask questions. Learn from the community.</span>
+        </a>
+        <div class="giveaway"><span class="gift">🎁</span> <b>Community giveaways</b> every week</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- tap targets sit above slides but below the CTA -->
+  <div class="zones" id="zones" aria-hidden="true">
+    <div class="z zl"></div>
+    <div class="z zr"></div>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  /* Where the CTA sends people. Swap this for the real invite link. */
+  var JOIN_URL = 'https://community.example.com/join';
+
+  var stage   = document.getElementById('stage');
+  var slides  = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var bars    = Array.prototype.slice.call(document.querySelectorAll('.bar'));
+  var zones   = document.getElementById('zones');
+  var replay  = document.getElementById('replay');
+  var cta     = document.getElementById('cta');
+
+  /* per-slide dwell time; the last slide never auto-advances */
+  var DURATIONS = [5200, 5600, 4800, 6400, 0];
+  var LAST = slides.length - 1;
+
+  var idx = 0;
+  var held = false;
+  var holdTimer = null;
+
+  cta.setAttribute('href', JOIN_URL);
+
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- navigation ---------- */
+  function render() {
+    slides.forEach(function (s, i) {
+      s.classList.toggle('active', i === idx);
+      s.classList.toggle('past', i < idx);
+    });
+    stage.setAttribute('data-i', idx);
+
+    bars.forEach(function (b, i) {
+      var fill = b.querySelector('i');
+      b.classList.remove('run', 'done');
+      fill.style.animation = 'none';
+      if (i < idx) b.classList.add('done');
+    });
+
+    var active = bars[idx];
+    var fill = active.querySelector('i');
+    void fill.offsetWidth;                       // force reflow so the fill restarts
+    fill.style.animation = '';
+
+    if (idx === LAST || reduced) {
+      active.classList.add('done');
+    } else {
+      fill.style.animationDuration = DURATIONS[idx] + 'ms';
+      active.classList.add('run');
+    }
+
+    if (idx === 3) countUp();
+  }
+
+  function go(n) {
+    var next = Math.max(0, Math.min(LAST, n));
+    if (next === idx) return;
+    idx = next;
+    render();
+  }
+
+  var next = function () { go(idx + 1); };
+  var prev = function () { go(idx - 1); };
+
+  /* the active bar finishing is what drives auto-advance */
+  bars.forEach(function (b) {
+    b.querySelector('i').addEventListener('animationend', function () {
+      if (b === bars[idx] && idx < LAST) next();
+    });
+  });
+
+  /* ---------- pause / tap / swipe ---------- */
+  function pause() { held = true; stage.classList.add('paused'); }
+  function resume() { held = false; stage.classList.remove('paused'); }
+
+  var startX = 0, startY = 0, startT = 0, moved = false;
+
+  zones.addEventListener('pointerdown', function (e) {
+    startX = e.clientX; startY = e.clientY; startT = Date.now(); moved = false;
+    holdTimer = setTimeout(pause, 220);
+  });
+
+  zones.addEventListener('pointermove', function (e) {
+    if (Math.abs(e.clientX - startX) > 12 || Math.abs(e.clientY - startY) > 12) moved = true;
+  });
+
+  function endGesture(e) {
+    clearTimeout(holdTimer);
+    var wasHeld = held;
+    resume();
+
+    var dx = e.clientX - startX;
+    var dy = e.clientY - startY;
+    var dt = Date.now() - startT;
+
+    /* swipe */
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)) { dx < 0 ? next() : prev(); return; }
+    if (dy < -70 && Math.abs(dy) > Math.abs(dx) && idx === LAST) { cta.click(); return; }
+
+    /* long press = just a pause, not a tap */
+    if (wasHeld || dt > 320 || moved) return;
+
+    var rect = stage.getBoundingClientRect();
+    (e.clientX - rect.left < rect.width * 0.32) ? prev() : next();
+  }
+
+  zones.addEventListener('pointerup', endGesture);
+  zones.addEventListener('pointercancel', function () { clearTimeout(holdTimer); resume(); });
+
+  /* keyboard */
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); }
+    if (e.key === 'ArrowLeft') prev();
+  });
+
+  replay.addEventListener('click', function () { idx = 0; render(); });
+
+  /* pause while the tab is hidden so nobody misses a slide */
+  document.addEventListener('visibilitychange', function () {
+    document.hidden ? pause() : resume();
+  });
+
+  /* ---------- member counter ---------- */
+  var counted = false;
+  function countUp() {
+    if (counted) return;
+    counted = true;
+    var el = document.getElementById('count');
+    var target = 9412, t0 = null;
+    if (reduced) { el.textContent = target.toLocaleString(); return; }
+    requestAnimationFrame(function step(ts) {
+      if (!t0) t0 = ts;
+      var p = Math.min(1, (ts - t0) / 1400);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(target * eased).toLocaleString();
+      if (p < 1) requestAnimationFrame(step);
+    });
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
