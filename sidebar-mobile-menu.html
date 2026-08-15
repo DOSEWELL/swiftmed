@@ -1,0 +1,609 @@
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+@media (max-width: 1024px) {
+  .col-full-nav,
+  .mobile-toggled .col-full-nav {
+    background: #0E1729 !important;
+    padding-top: 28px !important;
+    overflow-x: hidden !important;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(244,241,234,.28) transparent;
+  }
+  .col-full-nav::-webkit-scrollbar { width: 3px; }
+  .col-full-nav::-webkit-scrollbar-track { background: transparent; }
+  .col-full-nav::-webkit-scrollbar-thumb {
+    background: rgba(244,241,234,.28);
+    border-radius: 999px;
+  }
+}
+
+/* Kill any horizontal inset the theme puts on the widget wrappers around #smm
+   so the panel can reach the sidebar edges. */
+.mobile-extra,
+.mobile-extra .widget_text,
+.mobile-extra .widget,
+.mobile-extra .textwidget,
+.mobile-extra .custom-html-widget,
+.mobile-extra #custom_html-2,
+.col-full-nav > .mobile-extra,
+.col-full-nav .widget-area,
+.col-full-nav .sidebar-inner,
+.col-full-nav .sidebar-wrapper {
+  padding: 0 !important;
+  margin: 0 !important;
+  background: #0E1729 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+.mobile-extra,
+.mobile-extra .widget,
+.mobile-extra .widget_text,
+.mobile-extra .textwidget,
+.mobile-extra .custom-html-widget,
+.col-full-nav .widget-area,
+.col-full-nav .sidebar-inner,
+.col-full-nav .sidebar-wrapper {
+  width: 100% !important;
+  max-width: 100% !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  display: block !important;
+}
+
+.mobile-extra .widget-title,
+.mobile-extra .widgettitle { display: none !important; }
+
+#smm,
+#smm * {
+  box-sizing: border-box !important;
+  list-style: none !important;
+  text-decoration: none !important;
+}
+
+#smm {
+  position: relative !important;
+  background: #0E1729 !important;
+  background-image:
+    linear-gradient(180deg, #1B3A6B 0%, #142B50 26%, #0F1D36 58%, #0C1424 100%),
+    radial-gradient(680px 320px at 10% -4%, rgba(47,127,228,.34), transparent 64%) !important;
+  background-blend-mode: normal, screen !important;
+  min-height: 100vh !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: hidden !important;
+  border-radius: 0 !important;
+  display: block !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding: 0 0 34px !important;
+  margin: 0 !important;
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* SEARCH */
+#smm .smm-search {
+  position: relative !important;
+  z-index: 60 !important;
+  padding: 18px 14px 8px !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+
+#smm .smm-search-wrap {
+  display: flex !important;
+  align-items: center !important;
+  gap: 11px !important;
+  background: rgba(255,255,255,.07) !important;
+  border: 1px solid rgba(160,200,255,.20) !important;
+  border-radius: 12px !important;
+  padding: 0 14px !important;
+  height: 46px !important;
+  transition: border-color .22s ease, box-shadow .22s ease !important;
+}
+
+#smm .smm-search-wrap:focus-within {
+  border-color: rgba(47,127,228,.6) !important;
+  box-shadow: 0 0 0 3px rgba(47,127,228,.14) !important;
+}
+
+#smm .smm-icon,
+#smm .smm-icon svg {
+  width: 18px !important;
+  height: 18px !important;
+  color: #A5A19B !important;
+  stroke: currentColor !important;
+  flex: none !important;
+}
+
+#smm input {
+  border: 0 !important;
+  outline: 0 !important;
+  background: transparent !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  font-family: 'DM Sans', sans-serif !important;
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  color: #F4F1EA !important;
+  -webkit-text-fill-color: #F4F1EA !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+#smm input::placeholder { color: #8C8880 !important; -webkit-text-fill-color: #8C8880 !important; }
+
+/* SEARCH RESULTS */
+#smm .smm-results {
+  display: none;
+  position: absolute !important;
+  top: calc(100% - 6px) !important;
+  left: 14px !important;
+  right: 14px !important;
+  background: #16274A !important;
+  border: 1px solid rgba(160,200,255,.20) !important;
+  border-radius: 14px !important;
+  z-index: 99999 !important;
+  max-height: 300px !important;
+  overflow-y: auto !important;
+  padding: 6px !important;
+  box-shadow: 0 22px 48px rgba(0,0,0,.5) !important;
+}
+
+#smm .smm-results.open { display: block !important; }
+
+#smm .smm-result-item {
+  display: flex !important;
+  gap: 11px !important;
+  align-items: center !important;
+  padding: 9px !important;
+  border-radius: 10px !important;
+  color: #F4F1EA !important;
+  transition: background-color .18s ease !important;
+}
+
+#smm .smm-result-item:hover { background: rgba(47,127,228,.14) !important; }
+
+#smm .smm-result-img {
+  width: 40px !important;
+  height: 40px !important;
+  flex: none !important;
+  border-radius: 9px !important;
+  object-fit: cover !important;
+  background: rgba(244,241,234,.06) !important;
+}
+
+#smm .smm-result-name {
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  color: #F4F1EA !important;
+  -webkit-text-fill-color: #F4F1EA !important;
+}
+
+#smm .smm-result-price {
+  font-size: 12px !important;
+  color: #2F7FE4 !important;
+  -webkit-text-fill-color: #2F7FE4 !important;
+  font-weight: 700 !important;
+}
+
+#smm .smm-no-results,
+#smm .smm-loading {
+  display: block !important;
+  padding: 14px !important;
+  text-align: center !important;
+  color: #8C8880 !important;
+  -webkit-text-fill-color: #8C8880 !important;
+  font-size: 13px !important;
+}
+
+/* MENU */
+#smm ul,
+#smm li {
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+}
+
+#smm .smm-group {
+  margin: 0 14px !important;
+  width: auto !important;
+  max-width: none !important;
+  background: rgba(255,255,255,.055) !important;
+  border: 1px solid rgba(160,200,255,.16) !important;
+  border-radius: 16px !important;
+  overflow: hidden !important;
+}
+
+#smm .smm-group + .smm-group { margin-top: 10px !important; }
+
+#smm .smm-group li + li { border-top: 1px solid rgba(160,200,255,.13) !important; }
+
+#smm li > a {
+  position: relative !important;
+  min-width: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  padding: 15px 18px !important;
+  color: #F4F1EA !important;
+  -webkit-text-fill-color: #F4F1EA !important;
+  font-size: 15.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: -.01em !important;
+  line-height: 1.25 !important;
+  background: transparent !important;
+  transition: background-color .2s ease, padding-left .2s ease !important;
+}
+
+#smm li > a:hover,
+#smm li > a:focus,
+#smm li.current-menu-item > a {
+  background: rgba(47,127,228,.13) !important;
+  padding-left: 22px !important;
+}
+
+#smm li > a:active { background: rgba(47,127,228,.2) !important; }
+
+#smm .smm-left {
+  display: flex !important;
+  align-items: center !important;
+  gap: 13px !important;
+  min-width: 0 !important;
+}
+
+/* BULLETS */
+#smm .smm-left::before {
+  content: "" !important;
+  width: 6px !important;
+  height: 6px !important;
+  min-width: 6px !important;
+  border-radius: 50% !important;
+  background: #2F7FE4 !important;
+  box-shadow:
+    0 0 5px 1.5px rgba(47,127,228,.45),
+    0 0 9px 3px rgba(47,127,228,.16) !important;
+  transition: transform .22s ease !important;
+}
+
+#smm li > a:hover .smm-left::before { transform: scale(1.4) !important; }
+
+#smm li.green .smm-left::before {
+  background: #22c55e !important;
+  box-shadow:
+    0 0 5px 1.5px rgba(34,197,94,.45),
+    0 0 9px 3px rgba(34,197,94,.14) !important;
+}
+
+#smm li.dim .smm-left::before {
+  background: #8FB8EA !important;
+  box-shadow:
+    0 0 5px 1.5px rgba(143,184,234,.32),
+    0 0 9px 3px rgba(143,184,234,.10) !important;
+}
+
+#smm .smm-arrow {
+  flex: none !important;
+  color: rgba(244,241,234,.4) !important;
+  -webkit-text-fill-color: rgba(244,241,234,.4) !important;
+  font-size: 21px !important;
+  font-weight: 300 !important;
+  transition: color .2s ease, transform .2s ease !important;
+}
+
+#smm li > a:hover .smm-arrow {
+  color: #2F7FE4 !important;
+  -webkit-text-fill-color: #2F7FE4 !important;
+  transform: translateX(3px) !important;
+}
+
+/* CHAT ICON */
+#smm .smm-chat,
+#smm .smm-chat svg {
+  width: 21px !important;
+  height: 21px !important;
+  flex: none !important;
+  color: rgba(244,241,234,.55) !important;
+  stroke: currentColor !important;
+  transition: color .2s ease, transform .2s ease !important;
+}
+
+#smm li.green > a:hover .smm-chat { color: #22c55e !important; transform: scale(1.1) !important; }
+#smm li.dim > a:hover .smm-chat { color: #2F7FE4 !important; transform: scale(1.1) !important; }
+
+/* VENDOR CARD */
+#smm .smm-vendor-card {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 14px !important;
+  margin: 10px 14px 0 !important;
+  width: auto !important;
+  max-width: none !important;
+  padding: 14px 16px !important;
+  background: linear-gradient(140deg, rgba(47,127,228,.18), rgba(244,241,234,.04) 60%) !important;
+  border: 1px solid rgba(244,241,234,.13) !important;
+  border-radius: 16px !important;
+  transition: border-color .25s ease, transform .25s ease, box-shadow .25s ease !important;
+}
+
+#smm .smm-vendor-card:hover {
+  border-color: rgba(47,127,228,.5) !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 12px 30px rgba(0,0,0,.35) !important;
+}
+
+#smm .smm-vendor-logo {
+  display: block !important;
+  height: 56px !important;
+  width: auto !important;
+  max-width: 55% !important;
+  min-width: 0 !important;
+  object-fit: contain !important;
+  object-position: left center !important;
+  filter: drop-shadow(0 3px 12px rgba(47,127,228,.28)) !important;
+}
+
+#smm .smm-vendor-cta {
+  flex: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  color: #F4F1EA !important;
+  -webkit-text-fill-color: #F4F1EA !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: .02em !important;
+  padding: 9px 14px !important;
+  border-radius: 100px !important;
+  background: rgba(47,127,228,.9) !important;
+  transition: transform .22s ease, background-color .22s ease !important;
+}
+
+#smm .smm-vendor-card:hover .smm-vendor-cta {
+  background: #4E92EA !important;
+  transform: translateX(2px) !important;
+}
+
+/* HEADING */
+#smm .smm-heading {
+  display: block !important;
+  padding: 22px 18px 10px !important;
+  color: #9AA0AA !important;
+  -webkit-text-fill-color: #9AA0AA !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: .2em !important;
+  text-transform: uppercase !important;
+}
+
+#smm .smm-footnote {
+  display: block !important;
+  padding: 22px 18px 0 !important;
+  color: #8C8880 !important;
+  -webkit-text-fill-color: #8C8880 !important;
+  font-size: 12px !important;
+  line-height: 1.6 !important;
+}
+</style>
+
+<div id="smm">
+
+  <div class="smm-search">
+    <div class="smm-search-wrap">
+      <span class="smm-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="10.8" cy="10.8" r="6.8"></circle>
+          <path d="M16 16l4.2 4.2"></path>
+        </svg>
+      </span>
+      <input type="text" id="smmInput" placeholder="Search products" autocomplete="off">
+    </div>
+    <div class="smm-results" id="smmResults"></div>
+  </div>
+
+  <span class="smm-heading">Browse</span>
+
+  <ul class="smm-group">
+    <li><a href="https://swiftmed.io/"><span class="smm-left">Home</span><span class="smm-arrow">›</span></a></li>
+    <li><a href="https://swiftmed.io/shop/"><span class="smm-left">All Products</span><span class="smm-arrow">›</span></a></li>
+    <li><a href="https://swiftmed.io/product-category/glp-1-fat-burners/"><span class="smm-left">GLP-1 &amp; Fat Burners</span><span class="smm-arrow">›</span></a></li>
+    <li class="dim"><a href="https://swiftmed.io/product-category/pharmacy-ancillaries/"><span class="smm-left">Pharmacy Ancillaries</span><span class="smm-arrow">›</span></a></li>
+  </ul>
+
+  <span class="smm-heading">Brands</span>
+
+  <a href="https://swiftmed.io/product-category/toro-labs/" class="smm-vendor-card">
+    <img src="https://swiftmed.io/wp-content/uploads/2026/07/IMG_2639-Photoroom-1.png" class="smm-vendor-logo" alt="Toro Labs">
+    <span class="smm-vendor-cta">Shop ›</span>
+  </a>
+
+  <a href="https://swiftmed.io/product-category/tiva-pharma-pens/" class="smm-vendor-card">
+    <img src="https://swiftmed.io/wp-content/uploads/2026/07/IMG_2640-Photoroom.png" class="smm-vendor-logo" alt="Tiva Pharma">
+    <span class="smm-vendor-cta">Shop ›</span>
+  </a>
+
+  <span class="smm-heading">Help &amp; Info</span>
+
+  <ul class="smm-group">
+    <li><a href="https://swiftmed.io/our-service-community/faq/"><span class="smm-left">FAQs</span><span class="smm-arrow">›</span></a></li>
+    <li class="dim"><a href="https://swiftmed.io/our-service-community/shipping-information/"><span class="smm-left">Shipping &amp; Delivery</span><span class="smm-arrow">›</span></a></li>
+    <li><a href="https://swiftmed.io/reviews/"><span class="smm-left">Reviews</span><span class="smm-arrow">›</span></a></li>
+    <li><a href="https://swiftmed.io/affiliate-programme/"><span class="smm-left">Affiliate Programme</span><span class="smm-arrow">›</span></a></li>
+  </ul>
+
+  <span class="smm-heading">Get in Touch</span>
+
+  <ul class="smm-group">
+    <li class="green">
+      <a href="https://wa.me/447344602985">
+        <span class="smm-left">WhatsApp</span>
+        <span class="smm-chat">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 11.5a8.4 8.4 0 0 1-8.8 8.4 9.2 9.2 0 0 1-3.9-.9L3 21l1.8-5a8.1 8.1 0 0 1-1.1-4.1A8.4 8.4 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5z"></path>
+          </svg>
+        </span>
+      </a>
+    </li>
+    <li class="dim">
+      <a href="https://t.me/+_-2LWu5xP-g0NGRk">
+        <span class="smm-left">Telegram</span>
+        <span class="smm-chat">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 11.5a8.4 8.4 0 0 1-8.8 8.4 9.2 9.2 0 0 1-3.9-.9L3 21l1.8-5a8.1 8.1 0 0 1-1.1-4.1A8.4 8.4 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5z"></path>
+          </svg>
+        </span>
+      </a>
+    </li>
+  </ul>
+
+  <span class="smm-footnote">Same-day dispatch on orders placed before 2pm.</span>
+
+</div>
+
+<script>
+(function(){
+
+  var smm = document.getElementById("smm");
+  if(!smm) return;
+
+  /* ---------------------------------------------------------------
+     FULL-BLEED: stretch #smm to the true edges of the sidebar column.
+     CSS alone can't do it because the padding lives on theme wrappers
+     whose values we don't know, so we measure the leftover inset and
+     cancel it with negative margins. Inner gutters are untouched, so
+     nothing changes visually except the panel reaching the edges.
+     Inline styles must be flagged !important to beat the rules above.
+  ----------------------------------------------------------------*/
+  var HOSTS = ".col-full-nav, .off-canvas, .off-canvas-left, .off-canvas-right," +
+              ".mfp-content, .sidebar, .widget-area, .sidebar-inner, .sidebar-wrapper," +
+              ".mobile-extra, aside";
+
+  /* the OUTERMOST sidebar wrapper is the one holding the padding we must
+     cancel — closest() would stop at an inner wrapper that is already flush */
+  function resolveHost(){
+    var node = smm.parentElement, found = null;
+    while(node && node !== document.body && node !== document.documentElement){
+      if(node.matches && node.matches(HOSTS)) found = node;
+      node = node.parentElement;
+    }
+    return found || smm.parentElement;
+  }
+
+  function setImportant(prop, value){ smm.style.setProperty(prop, value, "important"); }
+
+  function fullBleed(){
+    var host = resolveHost();
+    if(!host) return;
+
+    ["margin-left","margin-right","width","max-width"].forEach(function(p){
+      smm.style.removeProperty(p);
+    });
+
+    var box  = smm.getBoundingClientRect();
+    var edge = host.getBoundingClientRect();
+    if(!box.width || !edge.width) return; /* drawer closed / hidden — retry later */
+
+    var left  = box.left - edge.left;
+    var right = edge.right - box.right;
+    if(left < 0.5 && right < 0.5) return; /* already full width */
+
+    setImportant("width", edge.width + "px");
+    setImportant("max-width", "none");
+    setImportant("margin-left", (-left) + "px");
+    setImportant("margin-right", "0px");
+  }
+
+  function queueBleed(){
+    if(window.requestAnimationFrame) requestAnimationFrame(fullBleed);
+    else fullBleed();
+  }
+
+  queueBleed();
+  window.addEventListener("load", queueBleed);
+  window.addEventListener("resize", queueBleed);
+  window.addEventListener("orientationchange", queueBleed);
+
+  /* the off-canvas drawer is measured as 0-wide until it opens */
+  [120, 400, 900].forEach(function(ms){ setTimeout(queueBleed, ms); });
+  document.addEventListener("click", queueBleed, true);
+
+  if(window.ResizeObserver && host){
+    new ResizeObserver(queueBleed).observe(host);
+  }
+
+  if(window.MutationObserver){
+    new MutationObserver(queueBleed).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+      subtree: true
+    });
+  }
+
+  /* ---------------------------------------------------------------
+     PRODUCT SEARCH
+  ----------------------------------------------------------------*/
+  var input = document.getElementById("smmInput");
+  var results = document.getElementById("smmResults");
+  var timer = null;
+
+  if(!input || !results) return;
+
+  function cleanPrice(product){
+    if(!product.prices || !product.prices.price) return "";
+    var price = product.prices.price;
+    var decimals = product.prices.currency_minor_unit || 2;
+    var symbol = product.prices.currency_symbol || "£";
+    return symbol + (parseInt(price,10) / Math.pow(10, decimals)).toFixed(decimals);
+  }
+
+  input.addEventListener("input", function(){
+    var q = input.value.trim();
+    clearTimeout(timer);
+    results.innerHTML = "";
+    if(q.length < 2){ results.classList.remove("open"); return; }
+    results.innerHTML = '<span class="smm-loading">Searching products...</span>';
+    results.classList.add("open");
+    timer = setTimeout(function(){
+      fetch("/wp-json/wc/store/v1/products?search=" + encodeURIComponent(q) + "&per_page=8")
+        .then(function(r){ return r.json(); })
+        .then(function(products){
+          results.innerHTML = "";
+          if(!Array.isArray(products) || products.length === 0){
+            results.innerHTML = '<span class="smm-no-results">No products found</span>';
+            return;
+          }
+          products.forEach(function(product){
+            var image = "";
+            if(product.images && product.images.length && product.images[0].thumbnail){
+              image = product.images[0].thumbnail;
+            }
+            var a = document.createElement("a");
+            a.className = "smm-result-item";
+            a.href = product.permalink;
+            a.innerHTML =
+              '<img class="smm-result-img" src="' + image + '" alt="">' +
+              '<div>' +
+                '<div class="smm-result-name">' + product.name + '</div>' +
+                '<div class="smm-result-price">' + cleanPrice(product) + '</div>' +
+              '</div>';
+            results.appendChild(a);
+          });
+        })
+        .catch(function(){
+          results.innerHTML = '<span class="smm-no-results">Search unavailable</span>';
+        });
+    }, 250);
+  });
+
+  document.addEventListener("click", function(e){
+    if(!smm.contains(e.target)) results.classList.remove("open");
+  });
+
+})();
+</script>
